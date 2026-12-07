@@ -1,6 +1,6 @@
 [package]
 name = "copilot-pacer"
-version = "0.1.3"
+version = "0.1.4"
 license = "MIT"
 description = "Menu-bar / tray app that paces your GitHub Copilot credit usage against working days"
 edition = "2021"

@@ -6,6 +6,7 @@ mod macos_panel;
 mod pace;
 mod proxy;
 mod proxy_util;
+mod self_update;
 mod store;
 mod update;
 mod version;
@@ -68,6 +69,8 @@ struct UpdateState {
     progress: Option<f64>,
     /// Downloaded installer path.
     file: Option<String>,
+    /// The download is ready to install itself: the user only restarts.
+    auto: bool,
     error: Option<String>,
     checked_at: Option<i64>,
 }
@@ -172,9 +175,14 @@ struct StatusPayload {
 }
 
 fn build_status(shared: &Shared) -> StatusPayload {
-    let inner = shared.lock();
-    let cfg = inner.settings.pace_config();
+    let mut inner = shared.lock();
     let now = local_now();
+    // A new cycle has started: forget personal days off from earlier cycles.
+    let (cycle_start, _) = pace::cycle_bounds(now.day, inner.settings.reset_day);
+    if inner.settings.prune_days_off_before(cycle_start) {
+        let _ = shared.store.save_settings(&inner.settings);
+    }
+    let cfg = inner.settings.pace_config();
     let p = pace::compute(&cfg, now);
     let cycle_minutes = (p.cycle_end - p.cycle_start) * pace::MINUTES_PER_DAY;
 
@@ -723,8 +731,21 @@ async fn check_and_download(app: &AppHandle, shared: &Shared) -> Result<(), Stri
         return Ok(());
     };
 
-    let dir = app.path().download_dir().map_err(|e| format!("Can't find your Downloads folder: {e}"))?;
+    let dir = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| format!("Can't find the app's cache folder: {e}"))?
+        .join("updates");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Can't create {}: {e}", dir.display()))?;
     let dest = dir.join(version::versioned_file_name(&name, &release.version));
+    // Drop installers of older versions.
+    if let Ok(entries) = std::fs::read_dir(&dir) {
+        for e in entries.flatten() {
+            if e.path() != dest && !e.file_name().to_string_lossy().ends_with(".part") {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
     let already = std::fs::metadata(&dest)
         .map(|m| release.asset_size == 0 || m.len() == release.asset_size)
         .unwrap_or(false);
@@ -748,21 +769,42 @@ async fn check_and_download(app: &AppHandle, shared: &Shared) -> Result<(), Stri
         .await?;
     }
 
+    // Unpack / check the installer so a restart is all it takes.
+    let staged = dest.clone();
+    let auto = match tauri::async_runtime::spawn_blocking(move || self_update::prepare(&staged)).await {
+        Ok(Ok(())) => true,
+        Ok(Err(e)) => {
+            eprintln!("update: can't install automatically, falling back to the installer: {e}");
+            false
+        }
+        Err(e) => {
+            eprintln!("update: preparing failed: {e}");
+            false
+        }
+    };
+
     let notify = {
         let mut inner = shared.lock();
         inner.update.state = "ready".into();
+        inner.update.auto = auto;
         inner.update.file = Some(dest.to_string_lossy().into_owned());
         let first = inner.notified_update.as_deref() != Some(release.version.as_str());
         inner.notified_update = Some(release.version.clone());
         first
     };
     if notify {
-        let _ = app
-            .notification()
-            .builder()
-            .title(format!("Copilot Pacer {} is ready to install", release.version))
-            .body("Open Copilot Pacer from the menu bar / tray and click Install.")
-            .show();
+        let (title, body) = if auto {
+            (
+                format!("Copilot Pacer {} is ready", release.version),
+                "Restart Copilot Pacer to finish updating (it also updates the next time you quit).",
+            )
+        } else {
+            (
+                format!("Copilot Pacer {} is ready to install", release.version),
+                "Open Copilot Pacer from the menu bar / tray and click Install.",
+            )
+        };
+        let _ = app.notification().builder().title(title).body(body).show();
     }
     Ok(())
 }
@@ -800,13 +842,25 @@ fn check_for_updates(app: AppHandle, shared: SharedState<'_>) -> StatusPayload {
     build_status(&shared)
 }
 
-/// Open the downloaded installer, then quit so it can replace the app.
+/// Install a ready update and quit, so the app can be replaced: in place with
+/// a relaunch when possible, otherwise by opening the installer.
 #[tauri::command]
 fn install_update(app: AppHandle, shared: SharedState<'_>) -> Result<(), String> {
-    let file = shared.lock().update.file.clone().ok_or("No update has been downloaded yet.")?;
+    let (file, auto) = {
+        let inner = shared.lock();
+        (inner.update.file.clone().ok_or("No update has been downloaded yet.")?, inner.update.auto)
+    };
     if !std::path::Path::new(&file).exists() {
         shared.lock().update = UpdateState::default();
         return Err("The downloaded installer is gone. Check for updates again.".into());
+    }
+    if auto {
+        if let Err(e) = self_update::apply(std::path::Path::new(&file), true) {
+            shared.lock().update.auto = false;
+            return Err(format!("{e} Click Install to run the installer instead."));
+        }
+        app.exit(0);
+        return Ok(());
     }
     app.opener()
         .open_path(file, None::<&str>)
@@ -1010,9 +1064,25 @@ fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Quit; a downloaded update that installs itself is applied on the way out,
+/// so the next launch is the new version.
+fn quit(app: &AppHandle) {
+    let pending = {
+        let shared = app.state::<Arc<Shared>>();
+        let inner = shared.lock();
+        (inner.update.state == "ready" && inner.update.auto).then(|| inner.update.file.clone()).flatten()
+    };
+    if let Some(file) = pending {
+        if let Err(e) = self_update::apply(std::path::Path::new(&file), false) {
+            eprintln!("update: not applied on quit: {e}");
+        }
+    }
+    app.exit(0);
+}
+
 #[tauri::command]
 fn quit_app(app: AppHandle) {
-    app.exit(0);
+    quit(&app);
 }
 
 // ---------------------------------------------------------------------------
@@ -1137,7 +1207,7 @@ pub fn run() {
                         let _ = set_show_in_dock(app, &shared, want);
                         publish(app, &shared);
                     }
-                    "quit" => app.exit(0),
+                    "quit" => quit(app),
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {

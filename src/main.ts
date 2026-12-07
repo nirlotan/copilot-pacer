@@ -25,11 +25,24 @@ let launchDraft = false;
 let saveMessage = '';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+type DayKind = 'full' | 'half' | 'off';
+const DAY_LABEL: Record<DayKind, string> = { full: 'work day', half: 'half day', off: 'day off' };
+
+function dayKind(s: Settings, i: number): DayKind {
+  return !s.workDays[i] ? 'off' : s.halfDays?.[i] ? 'half' : 'full';
+}
+
+function weekdayButton(s: Settings, i: number): string {
+  const k = dayKind(s, i);
+  return `<button type="button" class="wd ${k}" data-act="cycle-day" data-i="${i}"
+    title="${WEEKDAYS[i]}: ${DAY_LABEL[k]} (click to change)" aria-label="${WEEKDAYS[i]}: ${DAY_LABEL[k]}"><span>${WEEKDAYS[i].slice(0, 2)}</span></button>`;
+}
 const IS_MAC = navigator.userAgent.includes('Mac');
 
 const ICON = {
   refresh: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  gear: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  gear: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.13 3.04L6.61 1.14L9.39 1.14L9.87 3.04L10.19 3.17L11.87 2.17L13.83 4.13L12.83 5.81L12.96 6.13L14.86 6.61L14.86 9.39L12.96 9.87L12.83 10.19L13.83 11.87L11.87 13.83L10.19 12.83L9.87 12.96L9.39 14.86L6.61 14.86L6.13 12.96L5.81 12.83L4.13 13.83L2.17 11.87L3.17 10.19L3.04 9.87L1.14 9.39L1.14 6.61L3.04 6.13L3.17 5.81L2.17 4.13L4.13 2.17L5.81 3.17Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   close: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
 };
@@ -162,6 +175,9 @@ function updateBanner(s: Status): string {
         u.progress != null ? ` ${Math.round(u.progress * 100)}%` : ''
       }</span></div>`;
     case 'ready':
+      if (u.auto)
+        return `<div class="prompt"><span><b>Copilot Pacer ${v}</b> is ready. Restart to finish updating.</span>
+          <span class="prompt-actions"><button class="primary" data-act="install-update">Restart now</button>${notes}</span></div>`;
       return `<div class="prompt"><span><b>Copilot Pacer ${v}</b> is ready to install.</span>
         <span class="prompt-actions"><button class="primary" data-act="install-update">Install</button>
         <button class="link" data-act="reveal-update">Show file</button>${notes}</span></div>`;
@@ -191,7 +207,9 @@ function updateStatusText(): string {
     case 'downloading':
       return `Downloading ${v}…${u.progress != null ? ` ${Math.round(u.progress * 100)}%` : ''}`;
     case 'ready':
-      return `${v} downloaded and ready to install. <button type="button" class="link" data-act="install-update">Install</button>`;
+      return u.auto
+        ? `${v} is ready. <button type="button" class="link" data-act="install-update">Restart to update</button>`
+        : `${v} downloaded and ready to install. <button type="button" class="link" data-act="install-update">Install</button>`;
     case 'noInstaller':
       return `${v} is available. <button type="button" class="link" data-act="release-notes">Download page</button>`;
     case 'upToDate':
@@ -277,14 +295,12 @@ function renderSettings() {
 
       <fieldset>
         <legend>Work week</legend>
-        <div class="weekdays">${WEEKDAYS.map(
-          (w, i) => `<label title="${w}"><input type="checkbox" name="wd${i}" ${d.workDays[i] ? 'checked' : ''}><span>${w.slice(0, 2)}</span></label>`,
-        ).join('')}</div>
+        <div class="weekdays">${WEEKDAYS.map((_, i) => weekdayButton(d, i)).join('')}</div>
         <div class="row2">
           <label class="field"><span>Start</span><input type="time" name="workStart" value="${h(d.workStart)}"></label>
           <label class="field"><span>End</span><input type="time" name="workEnd" value="${h(d.workEnd)}"></label>
         </div>
-        <p class="hint">Today's share of the budget grows across these hours.</p>
+        <p class="hint">Click a day to switch: work day → half day → off. A half day counts half and ends midway through these hours.</p>
       </fieldset>
 
       <fieldset>
@@ -300,9 +316,9 @@ function renderSettings() {
         <div class="checks">${HOLIDAY_TYPES.map(
           (t) => `<label><input type="checkbox" name="type-${t.id}" ${d.holidayTypes.includes(t.id) ? 'checked' : ''}> ${t.label}</label>`,
         ).join('')}</div>
-        <span class="sub">Personal days off</span>
+        <span class="sub">Personal days off <span class="muted">(cleared when a new cycle starts)</span></span>
         <div class="chips">${dayChips}</div>
-        <div class="row2 add"><input type="date" id="add-day"><button type="button" data-act="add-day">Add</button></div>
+        <div class="row2 add"><input type="date" id="add-day"${s ? ` min="${h(s.pace.cycleStart)}"` : ''}><button type="button" data-act="add-day">Add</button></div>
         ${preview}
       </fieldset>
 
@@ -376,7 +392,6 @@ function syncDraftFromForm() {
   const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
   const checked = (n: string) => (el(n) as HTMLInputElement | null)?.checked ?? false;
   draft.resetDay = Number(el('resetDay')?.value ?? draft.resetDay);
-  draft.workDays = WEEKDAYS.map((_, i) => checked(`wd${i}`));
   draft.workStart = el('workStart')?.value || draft.workStart;
   draft.workEnd = el('workEnd')?.value || draft.workEnd;
   draft.holidayTypes = HOLIDAY_TYPES.filter((t) => checked(`type-${t.id}`)).map((t) => t.id);
@@ -555,6 +570,18 @@ root.addEventListener('click', async (ev) => {
         if (acc) acc.innerHTML = accountBlock();
       } else render();
       return;
+    case 'cycle-day': {
+      if (!draft) return;
+      const i = Number(t.dataset.i);
+      const next: Record<DayKind, DayKind> = { off: 'full', full: 'half', half: 'off' };
+      const k = next[dayKind(draft, i)];
+      draft.workDays = draft.workDays.map((v, j) => (j === i ? k !== 'off' : v));
+      const half = draft.halfDays ?? WEEKDAYS.map(() => false);
+      draft.halfDays = half.map((v, j) => (j === i ? k === 'half' : v));
+      t.outerHTML = weekdayButton(draft, i);
+      (document.querySelector(`[data-act="cycle-day"][data-i="${i}"]`) as HTMLElement | null)?.focus();
+      return;
+    }
     case 'rm-region':
       syncDraftFromForm();
       draft!.holidayRegions = draft!.holidayRegions.filter((r) => r !== t.dataset.v);
@@ -575,7 +602,8 @@ root.addEventListener('click', async (ev) => {
     }
     case 'add-day': {
       const v = (document.getElementById('add-day') as HTMLInputElement).value;
-      if (!v) return;
+      // Days before this cycle no longer count (and are cleared automatically).
+      if (!v || (status && v < status.pace.cycleStart)) return;
       syncDraftFromForm();
       if (!draft!.customDaysOff.includes(v)) draft!.customDaysOff = [...draft!.customDaysOff, v].sort();
       return renderSettings();

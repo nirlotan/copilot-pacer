@@ -86,10 +86,11 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
   <tr>
     <td width="50%" valign="top">
       <h3>📅 Your calendar, not the calendar</h3>
-      Pick your work week (Mon–Fri, Sun–Thu, anything) and working hours.
-      Add <b>public holidays for 200+ countries and regions</b> (built in, works
-      offline) plus your own days off. Today counts in proportion to how much
-      of your working hours has passed.
+      Pick your work week (Mon–Fri, Sun–Thu, anything), including <b>half
+      days</b> (click a day again), and working hours. Add <b>public holidays for 200+ countries and regions</b> (built in, works
+      offline) plus your own days off, which clear themselves when a new cycle
+      starts. Today counts in proportion to how much of your working hours has
+      passed.
       <br><br>
       <img src="docs/settings-work-week.png" width="360" alt="Settings: work week toggles, working hours, holiday calendars and personal days off">
     </td>
@@ -106,7 +107,8 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
     <td width="50%" valign="top">
       <h3>⬆️ Keeps itself up to date</h3>
       Checks GitHub for new releases daily (or on demand from the tray menu),
-      downloads the installer for you and offers a one-click <b>Install</b>.
+      downloads and installs the update in the background. Click
+      <b>Restart now</b> (or just quit and reopen) to run the new version.
       <br><br>
       <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready to install, with Install, Show file and What's new">
     </td>
@@ -186,9 +188,10 @@ line moves every minute.
 
 ## How the healthy line works
 
-Each working day in your cycle gets an equal slice of 100%. Weekends,
-holidays and days off get nothing, so the line stays flat across them.
-Today's slice fills up gradually during your working hours.
+Each working day in your cycle gets an equal slice of 100%, and a half day
+gets half a slice. Weekends, holidays and days off get nothing, so the line
+stays flat across them. Today's slice fills up gradually during your working
+hours (a half day's during the first half of them).
 
 ```text
 healthy %    = working days elapsed (incl. part of today) ÷ working days in cycle × 100
@@ -339,6 +342,7 @@ macOS app. Without them, it builds unsigned.
 | `src-tauri/src/proxy.rs`, `proxy_util.rs`, `pac_eval.js` | Automatic proxy detection (env, macOS PAC via JXA, Windows resolver, login shell) |
 | `src-tauri/src/store.rs` | Settings and usage history |
 | `src-tauri/src/update.rs`, `version.rs` | Update check against GitHub Releases, installer download |
+| `src-tauri/src/self_update.rs` | Installing a downloaded update in place (macOS bundle swap, silent Windows installer) |
 | `src-tauri/src/lib.rs` | Tray, popup window, polling, commands, notifications |
 | `src/` | Popup UI and holiday calendars (`date-holidays`) |
 

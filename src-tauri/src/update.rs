@@ -115,6 +115,11 @@ pub async fn latest(http: &reqwest::Client, token: Option<&str>) -> Result<Relea
 
 /// Stream `url` to `dest` (via a temporary ".part" file), reporting
 /// (bytes so far, total if known).
+///
+/// `url` is the asset's `browser_download_url` and is fetched without a token,
+/// exactly like a download from the release page, so every update counts in
+/// the asset's `download_count` (the release download statistics). Each
+/// version is downloaded once per user: a finished file is reused.
 pub async fn download(
     http: &reqwest::Client,
     url: &str,
