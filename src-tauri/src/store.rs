@@ -15,6 +15,8 @@ pub struct Settings {
     pub reset_day: u32,
     /// 0 = Sunday … 6 = Saturday.
     pub work_days: [bool; 7],
+    /// Work days that count as half a day (same indexing as `work_days`).
+    pub half_days: [bool; 7],
     /// "HH:MM"
     pub work_start: String,
     /// "HH:MM"
@@ -52,6 +54,7 @@ impl Default for Settings {
             initialized: false,
             reset_day: 1,
             work_days: [false, true, true, true, true, true, false],
+            half_days: [false; 7],
             work_start: "09:00".into(),
             work_end: "18:00".into(),
             holiday_regions: vec![],
@@ -99,11 +102,27 @@ impl Settings {
         Ok(())
     }
 
+    /// Drop personal days off that fall before `day` (the current cycle's
+    /// start): they no longer affect anything and only clutter the list.
+    /// Returns true when something was removed.
+    pub fn prune_days_off_before(&mut self, day: i64) -> bool {
+        let keep = |s: &String| parse_ymd(s).is_some_and(|d| d >= day);
+        let old: Vec<String> = self.custom_days_off.iter().filter(|s| !keep(s)).cloned().collect();
+        if old.is_empty() {
+            return false;
+        }
+        self.custom_days_off.retain(|s| keep(s));
+        // Holidays stay in `excluded_days`; only the personal days go.
+        self.excluded_days.retain(|s| !old.contains(s));
+        true
+    }
+
     pub fn pace_config(&self) -> PaceConfig {
         let d = PaceConfig::default();
         PaceConfig {
             reset_day: self.reset_day.clamp(1, 31),
             work_days: self.work_days,
+            half_days: self.half_days,
             work_start_min: parse_hhmm(&self.work_start).unwrap_or(d.work_start_min),
             work_end_min: parse_hhmm(&self.work_end).unwrap_or(d.work_end_min),
             excluded: self
@@ -203,6 +222,21 @@ mod tests {
         assert!(s.validate().is_err());
         let mut s = Settings { reset_day: 0, ..Settings::default() };
         assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn past_days_off_are_pruned() {
+        let mut s = Settings {
+            custom_days_off: vec!["2026-11-20".into(), "2026-12-03".into(), "bad".into()],
+            excluded_days: vec!["2026-11-20".into(), "2026-11-26".into(), "2026-12-03".into()],
+            ..Settings::default()
+        };
+        let dec1 = parse_ymd("2026-12-01").unwrap();
+        assert!(s.prune_days_off_before(dec1));
+        assert_eq!(s.custom_days_off, vec!["2026-12-03".to_string()]);
+        // The November holiday (26th) is not a personal day: it stays.
+        assert_eq!(s.excluded_days, vec!["2026-11-26".to_string(), "2026-12-03".to_string()]);
+        assert!(!s.prune_days_off_before(dec1));
     }
 
     #[test]

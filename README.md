@@ -86,12 +86,13 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
   <tr>
     <td width="50%" valign="top">
       <h3>📅 Your calendar, not the calendar</h3>
-      Pick your work week (Mon–Fri, Sun–Thu, anything) and working hours.
-      Add <b>public holidays for 200+ countries and regions</b> (built in, works
-      offline) plus your own days off. Today counts in proportion to how much
-      of your working hours has passed.
+      Pick your work week (Mon–Fri, Sun–Thu, anything), including <b>half
+      days</b> (click a day again), and working hours. Add <b>public holidays for 200+ countries and regions</b> (built in, works
+      offline) plus your own days off, which clear themselves when a new cycle
+      starts. Today counts in proportion to how much of your working hours has
+      passed.
       <br><br>
-      <img src="docs/settings-work-week.png" width="360" alt="Settings: work week toggles, working hours, holiday calendars and personal days off">
+      <img src="docs/settings-work-week.png" width="360" alt="Settings: work week with a half-day Thursday, working hours, holiday calendars and personal days off">
     </td>
     <td width="50%" valign="top">
       <h3>🔐 One-click GitHub sign-in</h3>
@@ -106,9 +107,10 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
     <td width="50%" valign="top">
       <h3>⬆️ Keeps itself up to date</h3>
       Checks GitHub for new releases daily (or on demand from the tray menu),
-      downloads the installer for you and offers a one-click <b>Install</b>.
+      downloads and installs the update in the background. Click
+      <b>Restart now</b> (or just quit and reopen) to run the new version.
       <br><br>
-      <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready to install, with Install, Show file and What's new">
+      <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready, with Restart now and What's new">
     </td>
     <td width="50%" valign="top">
       <h3>🌗 Feels native</h3>
@@ -186,9 +188,10 @@ line moves every minute.
 
 ## How the healthy line works
 
-Each working day in your cycle gets an equal slice of 100%. Weekends,
-holidays and days off get nothing, so the line stays flat across them.
-Today's slice fills up gradually during your working hours.
+Each working day in your cycle gets an equal slice of 100%, and a half day
+gets half a slice. Weekends, holidays and days off get nothing, so the line
+stays flat across them. Today's slice fills up gradually during your working
+hours (a half day's during the first half of them).
 
 ```text
 healthy %    = working days elapsed (incl. part of today) ÷ working days in cycle × 100
@@ -304,17 +307,14 @@ npm run tauri build     # installers for the current OS
 Prerequisites: Node 20+, Rust stable, and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
-**Releasing:** bump `version` in `package.json`, `src-tauri/tauri.conf.json`
-and `src-tauri/Cargo.toml`, then:
-
-```sh
-git commit -am "v0.2.0" && git tag v0.2.0 && git push && git push --tags
-```
-
-GitHub Actions builds the macOS (universal) and Windows installers and
-publishes a release with fixed file names, so the download links above always
-point at the newest version. Every push to `main` also builds installers,
-which you can download from the run's **Artifacts**.
+**Releasing:** in a pull request, bump `version` in `package.json`,
+`src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` (the build fails if
+they differ). Merging it into `main` makes GitHub Actions build the macOS
+(universal) and Windows installers, tag the commit `v<version>` and publish a
+release with fixed file names, so the download links above always point at the
+newest version and installed apps update themselves. No tag to push. Pushes to
+`main` that keep the version, and pull requests, only build installers, which
+you can download from the run's **Artifacts**.
 
 **Signing the macOS build:** when these repository secrets are set
 (**Settings → Secrets and variables → Actions**), CI signs and notarizes the
@@ -339,6 +339,7 @@ macOS app. Without them, it builds unsigned.
 | `src-tauri/src/proxy.rs`, `proxy_util.rs`, `pac_eval.js` | Automatic proxy detection (env, macOS PAC via JXA, Windows resolver, login shell) |
 | `src-tauri/src/store.rs` | Settings and usage history |
 | `src-tauri/src/update.rs`, `version.rs` | Update check against GitHub Releases, installer download |
+| `src-tauri/src/self_update.rs` | Installing a downloaded update in place (macOS bundle swap, silent Windows installer) |
 | `src-tauri/src/lib.rs` | Tray, popup window, polling, commands, notifications |
 | `src/` | Popup UI and holiday calendars (`date-holidays`) |
 

@@ -7,6 +7,8 @@ export interface Settings {
   resetDay: number;
   /** 0 = Sunday … 6 = Saturday */
   workDays: boolean[];
+  /** Work days that count as half a day (same indexing as workDays). */
+  halfDays: boolean[];
   workStart: string;
   workEnd: string;
   /** e.g. "IL", "GB-ENG", "US-CA" */
@@ -78,6 +80,8 @@ export interface UpdateState {
   releaseUrl: string | null;
   progress: number | null;
   file: string | null;
+  /** Installs itself on restart (no installer to run). */
+  auto: boolean;
   error: string | null;
   checkedAt: number | null;
 }

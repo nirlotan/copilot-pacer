@@ -100,6 +100,9 @@ pub struct PaceConfig {
     pub reset_day: u32,
     /// Indexed 0 = Sunday … 6 = Saturday.
     pub work_days: [bool; 7],
+    /// Work days that only count as half a day (e.g. a student's short day).
+    /// Only meaningful where `work_days` is true.
+    pub half_days: [bool; 7],
     pub work_start_min: u32,
     pub work_end_min: u32,
     /// Holidays and personal days off.
@@ -111,6 +114,7 @@ impl Default for PaceConfig {
         PaceConfig {
             reset_day: 1,
             work_days: [false, true, true, true, true, true, false],
+            half_days: [false; 7],
             work_start_min: 9 * 60,
             work_end_min: 18 * 60,
             excluded: HashSet::new(),
@@ -120,12 +124,37 @@ impl Default for PaceConfig {
 
 impl PaceConfig {
     pub fn is_working_day(&self, day: i64) -> bool {
-        self.work_days[weekday(day)] && !self.excluded.contains(&day)
+        self.day_weight(day) > 0.0
     }
 
-    /// Share of a working day that has elapsed at `minute` (0.0–1.0).
-    pub fn day_fraction(&self, minute: u32) -> f64 {
-        let (s, e) = (self.work_start_min as f64, self.work_end_min as f64);
+    fn is_half_day(&self, day: i64) -> bool {
+        self.half_days[weekday(day)]
+    }
+
+    /// How much a day counts: 1 for a work day, 0.5 for a half day, 0 off.
+    pub fn day_weight(&self, day: i64) -> f64 {
+        let w = weekday(day);
+        if !self.work_days[w] || self.excluded.contains(&day) {
+            0.0
+        } else if self.half_days[w] {
+            0.5
+        } else {
+            1.0
+        }
+    }
+
+    /// End of the working hours on `day`: a half day ends halfway through.
+    fn day_end_min(&self, day: i64) -> u32 {
+        if self.is_half_day(day) && self.work_end_min > self.work_start_min {
+            self.work_start_min + (self.work_end_min - self.work_start_min) / 2
+        } else {
+            self.work_end_min
+        }
+    }
+
+    /// Share of `day`'s working time that has elapsed at `minute` (0.0–1.0).
+    pub fn day_fraction(&self, day: i64, minute: u32) -> f64 {
+        let (s, e) = (self.work_start_min as f64, self.day_end_min(day) as f64);
         let m = minute as f64;
         if e <= s {
             // Bad/empty hours: treat the whole calendar day as working time.
@@ -200,7 +229,7 @@ pub struct Pace {
 }
 
 pub fn working_days_between(cfg: &PaceConfig, from: i64, to_exclusive: i64) -> f64 {
-    (from..to_exclusive).filter(|d| cfg.is_working_day(*d)).count() as f64
+    (from..to_exclusive).map(|d| cfg.day_weight(d)).sum()
 }
 
 /// Elapsed working time (in working days) from `start` to `t`.
@@ -208,11 +237,7 @@ fn elapsed_at(cfg: &PaceConfig, start: i64, t: LocalTime) -> f64 {
     if t.day < start {
         return 0.0;
     }
-    let mut e = working_days_between(cfg, start, t.day);
-    if cfg.is_working_day(t.day) {
-        e += cfg.day_fraction(t.minute);
-    }
-    e
+    working_days_between(cfg, start, t.day) + cfg.day_weight(t.day) * cfg.day_fraction(t.day, t.minute)
 }
 
 /// Healthy usage percentage at time `t`, for the cycle [start, end).
@@ -249,7 +274,7 @@ pub fn cycle_x(start: i64, t: LocalTime) -> i64 {
 
 /// The healthy-usage line for a whole cycle as a piecewise-linear list of
 /// (minutes since cycle start, expected %) points. Exact: the line only bends
-/// at midnight, work start and work end.
+/// at midnight, work start and the day's work end.
 pub fn pace_curve(cfg: &PaceConfig, start: i64, end: i64) -> Vec<(i64, f64)> {
     let mut pts: Vec<(i64, f64)> = Vec::new();
     let mut push = |x: i64, y: f64| {
@@ -264,7 +289,7 @@ pub fn pace_curve(cfg: &PaceConfig, start: i64, end: i64) -> Vec<(i64, f64)> {
         let mut minutes = vec![0u32];
         if cfg.work_end_min > cfg.work_start_min {
             minutes.push(cfg.work_start_min);
-            minutes.push(cfg.work_end_min);
+            minutes.push(cfg.day_end_min(day));
         }
         for m in minutes {
             let t = LocalTime { day, minute: m.min(1439) };
@@ -409,6 +434,28 @@ mod tests {
         // Sun 1 Nov … Thu 5 Nov = 5 days, Sun 8 Nov = 1 → 6 before Mon 9th.
         let p = compute(&cfg, LocalTime { day: d(2026, 11, 9), minute: 0 });
         assert!((p.elapsed_working_days - 6.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn half_days_count_half_and_end_at_midday() {
+        let mut cfg = PaceConfig::default();
+        cfg.half_days[5] = true; // Friday is a half day (09:00–13:30)
+        let (s, e) = cycle_bounds(d(2026, 11, 9), 1);
+        // November 2026: 17 full Mon–Thu days + 4 Fridays at half = 19.
+        assert_eq!(working_days_between(&cfg, s, e), 19.0);
+        // Fri 6 Nov 11:15 is halfway through the half day → 4 + 0.25.
+        let p = compute(&cfg, LocalTime { day: d(2026, 11, 6), minute: 11 * 60 + 15 });
+        assert!((p.elapsed_working_days - 4.25).abs() < 1e-9);
+        let after = compute(&cfg, LocalTime { day: d(2026, 11, 6), minute: 14 * 60 });
+        assert!((after.elapsed_working_days - 4.5).abs() < 1e-9);
+        // A half-day flag on a day off changes nothing.
+        cfg.half_days[6] = true;
+        assert_eq!(working_days_between(&cfg, s, e), 19.0);
+        let c = pace_curve(&cfg, s, e);
+        assert_eq!(c.last().unwrap().1, 100.0);
+        for w in c.windows(2) {
+            assert!(w[1].1 >= w[0].1);
+        }
     }
 
     #[test]
