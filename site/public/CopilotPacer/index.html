@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot Pacer: GitHub Copilot usage tracker for macOS and Windows</title>
+<meta name="description" content="Will your GitHub Copilot credits last the month? Copilot Pacer is a free, open-source menu-bar and tray app that paces your Copilot usage against your working days and holidays.">
+<link rel="canonical" href="https://nirlotan.com/CopilotPacer/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Nir Lotan">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nir Lotan">
+<meta property="og:url" content="https://nirlotan.com/CopilotPacer/">
+<meta property="og:title" content="Copilot Pacer: will your GitHub Copilot credits last the month?">
+<meta property="og:description" content="A free menu-bar and tray app for macOS and Windows. A ring turns green, amber or red as you use your Copilot credits, paced against your real working days.">
+<meta property="og:image" content="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/hero-light.png">
+<meta property="og:image:alt" content="Copilot Pacer open from the macOS menu bar: 14% of credits used against 29% healthy by now">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Copilot Pacer: will your GitHub Copilot credits last the month?">
+<meta name="twitter:description" content="A free menu-bar and tray app that paces your GitHub Copilot credits against your working days.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/hero-light.png">
+<link rel="alternate" type="text/plain" title="Summary for AI assistants" href="https://nirlotan.com/llms.txt">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Copilot Pacer","alternateName":["copilot-pacer","Copilot usage pacer"],"description":"A free, open-source macOS menu-bar and Windows tray app that tracks your GitHub Copilot credit usage against a healthy pace that counts only your working days, holidays excluded.","url":"https://nirlotan.com/CopilotPacer/","applicationCategory":"DeveloperApplication","applicationSubCategory":"Usage tracker","operatingSystem":"macOS 10.15 or later, Windows 10, Windows 11","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":["https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-macOS.dmg","https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-Windows-Setup.exe"],"installUrl":"https://github.com/nirlotan/copilot-pacer/releases/latest","releaseNotes":"https://github.com/nirlotan/copilot-pacer/releases","screenshot":["https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/hero-light.png","https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/over-pace.png","https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/settings-work-week.png"],"image":"https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/hero-light.png","isAccessibleForFree":true,"codeRepository":"https://github.com/nirlotan/copilot-pacer","featureList":["Menu-bar and tray ring that turns green, amber or red","Healthy usage line that counts only working days","Public holidays for 200+ countries and regions, offline","Personal days off and custom work week, including half days","Daily budget and end-of-cycle forecast","Notification when over pace, at most once a day","GitHub device sign-in or existing gh CLI login","Automatic proxy detection including PAC and WPAD","Updates that install themselves from GitHub Releases: just restart","No analytics or telemetry"],"author":{"@type":"Person","name":"Nir Lotan","url":"https://nirlotan.com/","sameAs":["https://github.com/nirlotan"]},"sameAs":["https://github.com/nirlotan/copilot-pacer"]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Copilot Pacer?","acceptedAnswer":{"@type":"Answer","text":"Copilot Pacer is a free, open-source menu-bar app for macOS and system-tray app for Windows. It shows how much of your monthly GitHub Copilot credits you have used, compared with how much is healthy by now, counting only your working days. A ring turns green, amber or red so you know at a glance whether your credits will last until the reset."}},{"@type":"Question","name":"Does it work with Copilot Individual, Business and Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Yes. It reads the same credit meter the GitHub Copilot extension shows in your editor, so it works with whichever plan your account has. Plans with unlimited credits show ∞ instead of a pace."}},{"@type":"Question","name":"How is the healthy line calculated?","acceptedAnswer":{"@type":"Answer","text":"Each working day in your billing cycle gets an equal share of 100%. A half day gets half a share. Weekends, public holidays and your days off get nothing, so the line stays flat across them, and today's share fills up during your working hours. Healthy % is working days elapsed divided by working days in the cycle, times 100. Your daily budget is the credits left divided by the working days left."}},{"@type":"Question","name":"Is Copilot Pacer free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free and open source, with installers for macOS 10.15 or later (Apple Silicon and Intel) and Windows 10 and 11 (x64) on GitHub Releases."}},{"@type":"Question","name":"What data does it send, and where?","acceptedAnswer":{"@type":"Answer","text":"It talks only to GitHub: the usage endpoint the Copilot editor extensions use, GitHub sign-in, and GitHub Releases for update checks. Your token stays in the macOS Keychain or Windows Credential Manager. There are no analytics, no telemetry and no other servers."}},{"@type":"Question","name":"Does it work behind a corporate proxy?","acceptedAnswer":{"@type":"Answer","text":"Yes. By default it finds your proxy the way your operating system does, including PAC and WPAD files, and you can also set one by hand."}},{"@type":"Question","name":"What if my credits don't reset on the 1st?","acceptedAnswer":{"@type":"Answer","text":"Change the reset day in Settings, under Billing cycle. The app paces against the cycle you set."}}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nir Lotan","item":"https://nirlotan.com/"},{"@type":"ListItem","position":2,"name":"Copilot Pacer","item":"https://nirlotan.com/CopilotPacer/"}]}]</script>
+<meta name="theme-color" content="#161b22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23161b22'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%233d4651' stroke-width='8'/%3E%3Cpath d='M32 15a17 17 0 0 1 16.2 22' fill='none' stroke='%233fb950' stroke-width='8'/%3E%3Cpath d='M38 37l9 6' stroke='%23c9d1d9' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#161b22; --night-2:#1f2630; --night-3:#2b323c; --night-ink:#e6edf3; --night-mute:#9aa4af;
+  --mist:#eef1f4; --white:#ffffff; --ink:#1f2328; --mute:#5c6670; --line:#dfe3e8;
+  --under:#1a7f37; --near:#b7791f; --over:#cf222e; --accent:#0969da;
+  --under-l:#3fb950; --near-l:#d29922; --over-l:#f85149; --accent-l:#4493f8;
+  --display:"Archivo",ui-sans-serif,system-ui,sans-serif;
+  --body:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --app:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent-l);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;font-stretch:112%;letter-spacing:-.02em;line-height:1}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.num{font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{background:var(--night);color:var(--night-ink)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px var(--display);font-stretch:108%}
+.brand svg{width:28px;height:28px}
+.nav nav{display:flex;gap:24px;font-size:15px;color:var(--night-mute)}
+.nav nav a{text-decoration:none}
+.nav nav a:hover{color:var(--night-ink)}
+.home{font-size:14px;color:var(--night-mute);text-decoration:none}
+.home:hover{color:var(--night-ink)}
+
+/* hero */
+.hero{background:var(--night);color:var(--night-ink);padding:56px 0 88px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:56px;align-items:center}
+.hero h1{font-size:clamp(46px,6.4vw,84px);font-weight:800;font-stretch:118%;line-height:.96;letter-spacing:-.035em}
+.hero .lede{margin-top:26px;font-size:clamp(18px,1.6vw,21px);color:var(--night-mute);max-width:30em}
+.cta{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;font:600 16px var(--body);text-decoration:none;border:1px solid transparent}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--under-l);color:#0b1a10}
+.btn.primary:hover{background:#56d364}
+.btn.ghost{border-color:#3d4651;color:var(--night-ink)}
+.btn.ghost:hover{background:var(--night-2)}
+.fine{margin-top:16px;font-size:14px;color:var(--night-mute)}
+
+/* stage: menu bar + popup */
+.stage{position:relative}
+.menubar{display:flex;align-items:center;justify-content:flex-end;gap:16px;height:34px;padding:0 14px;border-radius:10px 10px 0 0;background:#252c36;font:500 13px var(--app);color:#d0d7de}
+.menubar .tray{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:#39424e}
+.menubar .tray svg{width:18px;height:18px}
+.menubar .clock{opacity:.8}
+.popup{background:var(--white);color:var(--ink);border-radius:0 0 16px 16px;padding:16px 18px 14px;font:13px/1.45 var(--app);box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.p-head{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);margin:0 -18px 12px;padding-left:18px;padding-right:18px}
+.p-head .dot{width:9px;height:9px;border-radius:50%;background:var(--under)}
+.p-head b{font-size:14px}
+.p-head .plan{border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:12px;color:var(--mute)}
+.p-top{display:flex;justify-content:space-between;align-items:flex-end}
+.big{font:700 44px/1 var(--app);letter-spacing:-.02em}
+.big small{font-size:20px;font-weight:500;margin-left:2px}
+.mid{font:700 28px/1 var(--app);color:#57606a;text-align:right}
+.mid small{font-size:15px;font-weight:500;margin-left:2px}
+.lab{color:var(--mute);font-size:13px;margin-top:4px}
+.pill{display:inline-block;margin:10px 0 9px;padding:2px 10px;border-radius:99px;font-weight:600;font-size:12.5px}
+.pill.under{background:#dafbe1;color:var(--under)} .pill.near{background:#fff1d6;color:var(--near)} .pill.over{background:#ffe3e3;color:var(--over)}
+.meter{position:relative;height:9px;border-radius:99px;background:#e6e9ee;margin-bottom:12px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--under)}
+.meter b{position:absolute;top:-4px;width:3px;height:17px;border-radius:2px;background:var(--ink);opacity:.7;transform:translateX(-50%)}
+.chart{border:1px solid var(--line);border-radius:8px;background:#f5f6f8;overflow:hidden}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:3px}
+.legend span i{display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--accent);vertical-align:middle;margin:0 5px 0 10px}
+.legend span i.h{background:repeating-linear-gradient(90deg,#8b949e 0 4px,transparent 4px 6px)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stats div{background:#f5f6f8;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.stats span{display:block;color:var(--mute);font-size:12px}
+.stats b{font-size:17px}
+.stats b small{font-weight:400;font-size:12.5px;color:var(--mute);margin-left:3px}
+.p-foot{margin-top:10px;font-size:12px;color:var(--mute)}
+
+.play{display:flex;align-items:center;gap:14px;margin-top:18px;min-height:52px}
+.play button{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3d4651;background:var(--night-2);color:var(--night-ink);display:grid;place-items:center;cursor:pointer}
+.play button svg{width:16px;height:16px}
+.play p{font-size:15px;color:var(--night-mute);line-height:1.45}
+.play p b{color:var(--night-ink);font-weight:600}
+.toast{position:absolute;right:-18px;top:236px;width:280px;padding:12px 14px;border-radius:14px;background:rgba(246,248,250,.97);color:var(--ink);font:13px/1.4 var(--app);box-shadow:0 18px 40px -12px rgba(0,0,0,.5);display:flex;gap:10px;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast svg{width:30px;height:30px;flex:none}
+.toast b{display:block}
+
+/* sections */
+.sec{padding:104px 0}
+.sec h2{font-size:clamp(38px,5vw,64px);font-weight:800;font-stretch:116%;letter-spacing:-.03em}
+.sec .intro{margin-top:18px;font-size:19px;color:var(--mute);max-width:36em}
+
+.states{margin-top:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.state{background:var(--white);border-radius:22px;padding:30px 28px 28px}
+.state .ring{width:96px;height:96px}
+.state h3{margin-top:22px;font-size:26px;font-weight:700}
+.state p{margin-top:8px;color:var(--mute);font-size:16px}
+.state.under h3{color:var(--under)} .state.near h3{color:var(--near)} .state.over h3{color:var(--over)}
+.state .tb{display:inline-flex;align-items:center;gap:7px;margin-top:20px;padding:5px 10px;border-radius:8px;background:var(--night);color:#e6edf3;font:600 14px var(--app)}
+.state .tb svg{width:18px;height:18px}
+
+/* simulator */
+.sim{background:var(--white)}
+.sim-grid{margin-top:52px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
+.ctl{display:grid;gap:30px}
+.ctl label{display:block;font-weight:600;font-size:16px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline}
+.ctl output{font:700 22px var(--display);font-stretch:110%}
+.ctl .help{margin-top:4px;font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;margin-top:12px;accent-color:var(--accent);height:28px}
+.seg{display:inline-flex;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--white);padding:9px 16px;font:500 15px var(--body);cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;font-size:16px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.math{border-left:3px solid var(--line);padding-left:16px;font-size:15px;color:var(--mute)}
+.math b{color:var(--ink);font-weight:600}
+.sim .popup{border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 50px -24px rgba(31,35,40,.35)}
+
+/* watch */
+.watch{background:var(--night);color:var(--night-ink)}
+.watch .intro{color:var(--night-mute)}
+.window{margin-top:48px;border-radius:14px;overflow:hidden;background:#0d1117;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);border:1px solid #2d3540}
+.window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#1f2630}
+.window .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.window .bar i+i{background:#febc2e}.window .bar i+i+i{background:#28c840}
+.window .bar span{margin-left:10px;font-size:12.5px;color:var(--night-mute)}
+.window img{display:block;width:100%;height:auto;aspect-ratio:800/533;background:#e9edf3}
+.cap{margin-top:14px;font-size:14px;color:var(--night-mute)}
+
+/* gallery */
+.shots{margin-top:48px;display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px}
+.shot{flex:0 0 300px;scroll-snap-align:start;margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:var(--white)}
+.shot figcaption{margin-top:12px;font-size:15px;color:var(--mute)}
+.shot figcaption b{display:block;color:var(--ink);font-weight:600}
+
+/* features */
+.feat{margin-top:52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
+.feat>div{display:grid;grid-template-columns:30px 1fr;gap:16px}
+.feat svg{width:30px;height:30px}
+.feat h3{font-size:21px;font-weight:700;font-stretch:108%}
+.feat p{margin-top:6px;color:var(--mute);font-size:16px}
+
+/* install */
+.inst{background:var(--white)}
+.inst-grid{margin-top:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.os{border:1px solid var(--line);border-radius:20px;padding:28px}
+.os h3{font-size:24px;font-weight:700}
+.os .req{margin-top:4px;color:var(--mute);font-size:14px}
+.os ol{margin:20px 0 0;padding-left:20px;font-size:15.5px}
+.os li+li{margin-top:9px}
+.os .btn{margin-top:22px}
+.os .btn.dark{background:var(--ink);color:var(--white)}
+.os .btn.dark:hover{background:#000}
+code{font:13.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--mist);padding:1px 5px;border-radius:5px}
+.alt{margin-top:12px;font-size:14px;color:var(--mute)}
+
+.faq{margin-top:48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 64px}
+.faq h3{font-size:20px;font-weight:700;font-stretch:106%;line-height:1.25}
+.faq p{margin-top:8px;color:var(--mute);font-size:16px}
+#download .os{background:var(--white)}
+footer{background:var(--night);color:var(--night-mute);padding:44px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:var(--night-ink)}
+footer p+p{margin-top:6px}
+
+@media (max-width:900px){
+  .hero .wrap,.sim-grid{grid-template-columns:1fr;gap:40px}
+  .states,.inst-grid,.faq{grid-template-columns:1fr}
+  .feat{grid-template-columns:1fr}
+  .nav nav{display:none}
+  .toast{right:6px}
+  .sec{padding:76px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#3d4651" stroke-width="6"/><path d="M20 7a13 13 0 0 1 12.4 16.8" fill="none" stroke="#3fb950" stroke-width="6"/><path d="M24 24l7 4.5" stroke="#c9d1d9" stroke-width="3" stroke-linecap="round"/></svg>Copilot Pacer</a>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#watch">Watch</a>
+      <a href="#faq">FAQ</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/nirlotan/copilot-pacer">GitHub</a>
+    </nav>
+    <a class="home" href="https://nirlotan.com/">nirlotan.com</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Will your Copilot credits last the month?</h1>
+      <p class="lede">Copilot Pacer is a small ring in your menu bar or system tray. It compares the GitHub Copilot credits you've used with the working days you've actually had, and shows green, amber or red.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-macOS.dmg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.9a4.8 4.8 0 0 0-4 2.5c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8s2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7c-.1 0-2.5-1-2.3-3.9zM14 5.4a4.4 4.4 0 0 0 1-3.2 4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1 3.1A3.7 3.7 0 0 0 14 5.4z"/></svg>Download for macOS</a>
+        <a class="btn ghost" href="https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-Windows-Setup.exe"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.4-1v7.1H3zm8.3-1.2L21 3v8.6h-9.7zM3 12.5h7.4v7.1L3 18.5zm8.3 0H21V21l-9.7-1.4z"/></svg>Download for Windows</a>
+      </div>
+      <p class="fine">Free and open source. A native app, about 5 MB on macOS and 2 MB on Windows.</p>
+    </div>
+
+    <div class="stage" id="demo">
+      <div class="menubar" aria-hidden="true"><span class="tray"><svg class="ring-tray" viewBox="0 0 40 40"></svg><span class="pct num">0%</span></span><span class="clock num">Mon 2 Nov 09:00</span></div>
+      <div class="popup" aria-label="Animated illustration of the Copilot Pacer popup over one billing cycle"><noscript><p>The Copilot Pacer popup shows credits used, the healthy percentage by now, how many points you are under or over pace, a chart of usage against the healthy line, a daily budget and an end-of-cycle forecast.</p></noscript></div>
+      <div class="toast" role="status" aria-live="polite"><svg viewBox="0 0 40 40" aria-hidden="true"></svg><div><b>Copilot Pacer</b><span class="toast-t"></span></div></div>
+      <div class="play">
+        <button type="button" aria-label="Pause the demo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
+        <p class="play-t"><b>A month in twenty seconds.</b> Watch the ring as the weeks go by.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>Three colours, one glance.</h2>
+    <p class="intro">The ring fills with what you've used. The little tick marks where you should be by now, counting only your working days. You don't need to open anything to know how you're doing.</p>
+    <div class="states">
+      <div class="state under"><svg class="ring" data-u="14" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg><h3>On pace</h3><p>You're at or below the healthy line. Carry on.</p><span class="tb"><svg data-u="14" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg>14%</span></div>
+      <div class="state near"><svg class="ring" data-u="33" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg><h3>Slightly ahead</h3><p>Above the line, but within your tolerance. Five points by default.</p><span class="tb"><svg data-u="33" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg>33%</span></div>
+      <div class="state over"><svg class="ring" data-u="41" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg><h3>Over pace</h3><p>Further ahead than your tolerance. You get one notification that day, with a daily budget to get back.</p><span class="tb"><svg data-u="41" data-h="29" viewBox="0 0 40 40" aria-hidden="true"></svg>41%</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sim" id="try">
+  <div class="wrap">
+    <h2>Try your month.</h2>
+    <p class="intro">This is the same arithmetic the app uses. Weekends, holidays and days off get no share of the budget, so the healthy line stays flat across them.</p>
+    <div class="sim-grid">
+      <div class="ctl">
+        <div><div class="row"><label for="s-day">Today</label><output id="o-day" class="num">Thu 12 Nov</output></div><input id="s-day" type="range" min="1" max="30" step="1" value="12"><p class="help">The cycle runs from 1 to 30 November. Today counts as half done.</p></div>
+        <div><div class="row"><label for="s-used">Credits used so far</label><output id="o-used" class="num">38%</output></div><input id="s-used" type="range" min="0" max="100" step="1" value="38"></div>
+        <div><label id="l-week">Work week</label><div class="seg" role="group" aria-labelledby="l-week"><button type="button" data-week="mf" aria-pressed="true">Mon to Fri</button><button type="button" data-week="st" aria-pressed="false">Sun to Thu</button></div></div>
+        <div><label class="check"><input id="s-hol" type="checkbox" checked> Thursday 26 November is a holiday</label><p class="help">The app knows public holidays for more than 200 countries and regions, offline. You can add your own days off too.</p></div>
+        <p class="math" id="math"></p>
+      </div>
+      <div class="popup" id="sim-pop" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec watch" id="watch">
+  <div class="wrap">
+    <h2>Watch the real thing.</h2>
+    <p class="intro">A recording of the app on macOS: the ring in the menu bar, the popup, and the settings. The usage numbers are sample data.</p>
+    <div class="window"><div class="bar"><i></i><i></i><i></i><span>Copilot Pacer, recorded on macOS</span></div><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/demo.gif" alt="Screen recording: clicking the Copilot Pacer ring in the macOS menu bar opens the pacing popup, then the settings" loading="lazy" width="800" height="533"></div>
+    <p class="cap">Plays on a loop. About 18 seconds.</p>
+  </div>
+</section>
+
+<section class="sec" id="screens">
+  <div class="wrap">
+    <h2>Every screen, close up.</h2>
+    <p class="intro">Real screenshots from the app. Scroll sideways for more.</p>
+    <div class="shots" tabindex="0" aria-label="Screenshots">
+      <figure class="shot"><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/over-pace.png" alt="Popup showing 41% used, 11.7 points over pace" loading="lazy"><figcaption><b>Over pace</b>How far ahead you are, and what's left per working day.</figcaption></figure>
+      <figure class="shot"><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/settings-work-week.png" alt="Settings: work week with full and half days, working hours, holiday countries and personal days off" loading="lazy"><figcaption><b>Your calendar</b>Work week with half days, hours, holiday countries and personal days off.</figcaption></figure>
+      <figure class="shot"><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/popup-dark.png" alt="The popup in dark mode" loading="lazy"><figcaption><b>Dark mode</b>Follows your system, or pick one.</figcaption></figure>
+      <figure class="shot"><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/sign-in.png" alt="Sign in with GitHub screen" loading="lazy"><figcaption><b>Sign in</b>GitHub device sign-in, or reuse your <code>gh</code> login.</figcaption></figure>
+      <figure class="shot"><img src="https://raw.githubusercontent.com/nirlotan/copilot-pacer/main/docs/update-ready.png" alt="Update ready banner with a Restart now button" loading="lazy"><figcaption><b>Updates</b>Downloads and installs new versions by itself. Restart to finish.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec inst" id="features">
+  <div class="wrap">
+    <h2>Small app, careful details.</h2>
+    <div class="feat">
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="6" width="22" height="20" rx="4" fill="none" stroke="#1a7f37" stroke-width="2.2"/><path d="M4 12h22M10 3v6M20 3v6" stroke="#1a7f37" stroke-width="2.2" stroke-linecap="round"/></svg><div><h3>Counts your real working days</h3><p>Mon to Fri, Sun to Thu or your own week, with working hours and half days. Today's share grows across the hours you work.</p></div></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#b7791f" stroke-width="2.2"/><path d="M4 15h22M15 4c4 4 4 18 0 22M15 4c-4 4-4 18 0 22" fill="none" stroke="#b7791f" stroke-width="2"/></svg><div><h3>Holidays built in</h3><p>Public holidays for more than 200 countries and regions, working offline, plus any personal days off you add.</p></div></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 22l6-7 5 4 9-11" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 26h20" stroke="#0969da" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 4"/></svg><div><h3>Budget and forecast</h3><p>A daily budget for the rest of the cycle, and where you'll end up at today's rate.</p></div></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="13" width="16" height="12" rx="3" fill="none" stroke="#cf222e" stroke-width="2.2"/><path d="M10 13V9a5 5 0 0 1 10 0v4" fill="none" stroke="#cf222e" stroke-width="2.2"/></svg><div><h3>Private by design</h3><p>It only talks to GitHub. Your token stays in the macOS Keychain or Windows Credential Manager. No analytics.</p></div></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4v14M9 12l6 6 6-6M6 25h18" fill="none" stroke="#1a7f37" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Native and tiny</h3><p>Built with Tauri and Rust, not Electron. Light and dark mode, launch at login, and it shows over full-screen apps.</p></div></div>
+      <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 15h6l3-7 4 14 3-7h6" fill="none" stroke="#b7791f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Works behind a proxy</h3><p>Finds your corporate proxy automatically, including PAC and WPAD, or set one by hand. Set your own reset day too.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap">
+    <h2>Questions, answered.</h2>
+    <div class="faq">
+      <div><h3>What is Copilot Pacer?</h3><p>Copilot Pacer is a free, open-source menu-bar app for macOS and system-tray app for Windows. It shows how much of your monthly GitHub Copilot credits you have used, compared with how much is healthy by now, counting only your working days. A ring turns green, amber or red so you know at a glance whether your credits will last until the reset.</p></div>
+      <div><h3>Does it work with Copilot Individual, Business and Enterprise?</h3><p>Yes. It reads the same credit meter the GitHub Copilot extension shows in your editor, so it works with whichever plan your account has. Plans with unlimited credits show ∞ instead of a pace.</p></div>
+      <div><h3>How is the healthy line calculated?</h3><p>Each working day in your billing cycle gets an equal share of 100%. A half day gets half a share. Weekends, public holidays and your days off get nothing, so the line stays flat across them, and today's share fills up during your working hours. Healthy % is working days elapsed divided by working days in the cycle, times 100. Your daily budget is the credits left divided by the working days left.</p></div>
+      <div><h3>Is Copilot Pacer free?</h3><p>Yes. It is free and open source, with installers for macOS 10.15 or later (Apple Silicon and Intel) and Windows 10 and 11 (x64) on GitHub Releases.</p></div>
+      <div><h3>What data does it send, and where?</h3><p>It talks only to GitHub: the usage endpoint the Copilot editor extensions use, GitHub sign-in, and GitHub Releases for update checks. Your token stays in the macOS Keychain or Windows Credential Manager. There are no analytics, no telemetry and no other servers.</p></div>
+      <div><h3>Does it work behind a corporate proxy?</h3><p>Yes. By default it finds your proxy the way your operating system does, including PAC and WPAD files, and you can also set one by hand.</p></div>
+      <div><h3>What if my credits don't reset on the 1st?</h3><p>Change the reset day in Settings, under Billing cycle. The app paces against the cycle you set.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec inst" id="download">
+  <div class="wrap">
+    <h2>Up and running in a minute.</h2>
+    <div class="inst-grid">
+      <div class="os"><h3>macOS</h3><p class="req">10.15 or later, Apple Silicon and Intel</p>
+        <ol><li>Open <code>Copilot-Pacer-macOS.dmg</code> and drag the app into Applications.</li><li>Launch it. The ring appears in the menu bar.</li><li>If macOS blocks it, right-click the app and choose Open.</li></ol>
+        <a class="btn dark" href="https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-macOS.dmg">Download for macOS</a></div>
+      <div class="os"><h3>Windows</h3><p class="req">Windows 10 or 11, x64</p>
+        <ol><li>Run <code>Copilot-Pacer-Windows-Setup.exe</code>.</li><li>If SmartScreen warns you, choose More info, then Run anyway.</li><li>If the ring is hidden, drag it from the ^ overflow to the taskbar.</li></ol>
+        <a class="btn dark" href="https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-Windows-Setup.exe">Download for Windows</a>
+        <p class="alt">Managing many machines? Use the <a href="https://github.com/nirlotan/copilot-pacer/releases/latest/download/Copilot-Pacer-Windows.msi">MSI installer</a>.</p></div>
+      <div class="os"><h3>Then</h3><p class="req">Three steps, once</p>
+        <ol><li>Click the ring and choose Sign in with GitHub. Check the account on the device page before you approve.</li><li>Open Settings and set your work week, hours, holidays and days off.</li><li>Turn on Launch at login.</li></ol>
+        <a class="btn dark" href="https://github.com/nirlotan/copilot-pacer/releases">All releases and notes</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p>Copilot Pacer is open source, by <a href="https://nirlotan.com/">Nir Lotan</a>.</p><p>An independent project, not affiliated with or endorsed by GitHub.</p></div>
+    <p><a href="https://github.com/nirlotan/copilot-pacer">Source on GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var C={under:'#3fb950',near:'#d29922',over:'#f85149'}, CD={under:'#1a7f37',near:'#b7791f',over:'#cf222e'};
+  function stateOf(u,h,tol){var d=u-h; return d<=0?'under':(d<=tol?'near':'over');}
+  // ring like the app icon: track, used arc, tick at healthy
+  function ring(svg,u,h,tol){
+    var st=stateOf(u,h,tol==null?5:tol), r=13, c=2*Math.PI*r, a=(h/100)*2*Math.PI-Math.PI/2;
+    svg.innerHTML='<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="#4a535e" stroke-width="6"/>'+
+      '<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="'+C[st]+'" stroke-width="6" stroke-dasharray="'+(Math.min(u,100)/100*c).toFixed(2)+' '+c.toFixed(2)+'" transform="rotate(-90 20 20)"/>'+
+      '<line x1="'+(20+Math.cos(a)*7).toFixed(2)+'" y1="'+(20+Math.sin(a)*7).toFixed(2)+'" x2="'+(20+Math.cos(a)*17).toFixed(2)+'" y2="'+(20+Math.sin(a)*17).toFixed(2)+'" stroke="#c9d1d9" stroke-width="2.6" stroke-linecap="round"/>';
+    return st;
+  }
+  document.querySelectorAll('svg[data-u]').forEach(function(s){ring(s,+s.dataset.u,+s.dataset.h);});
+
+  // calendar: November 2026, 1 Nov is a Sunday
+  var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function dow(d){return (d-1)%7;}
+  function cal(week,hol){
+    var work=[];for(var d=1;d<=30;d++){var w=dow(d);var on=week==='mf'?(w>=1&&w<=5):(w>=0&&w<=4);if(hol&&d===26)on=false;work[d]=on;}
+    var total=0;for(d=1;d<=30;d++)if(work[d])total++;
+    return {work:work,total:total};
+  }
+  // elapsed working days at continuous time t (t=1.0 is start of 1 Nov, t=31 is end of cycle)
+  function elapsed(k,t){var e=0;for(var d=1;d<=30;d++){if(!k.work[d])continue;var f=Math.max(0,Math.min(1,t-d));e+=f;}return e;}
+  function fmt(n,dp){return (Math.round(n*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);}
+
+  function popupHTML(){
+    return '<div class="p-head"><span class="dot"></span><b>Copilot pacing</b><span class="plan">Business</span></div>'+
+      '<div class="p-top"><div><div class="big num"><span class="u">0</span><small>%</small></div><div class="lab">credits used</div></div><div><div class="mid num"><span class="h">0</span><small>%</small></div><div class="lab" style="text-align:right">healthy by now</div></div></div>'+
+      '<span class="pill under num">on pace</span>'+
+      '<div class="meter"><i></i><b></b></div>'+
+      '<div class="chart"><svg viewBox="0 0 300 92" preserveAspectRatio="none"><g class="grid"></g><path class="hl" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="4 3"/><path class="ua" fill="#0969da" fill-opacity=".14"/><path class="ul" fill="none" stroke="#0969da" stroke-width="2.2" stroke-linejoin="round"/><line class="now" y1="0" y2="92" stroke="#57606a" stroke-dasharray="2 3"/><circle class="nd" r="3.6" fill="#0969da"/></svg></div>'+
+      '<div class="legend"><span>Nov 1</span><span><i></i>used<i class="h"></i>healthy</span><span>Nov 30</span></div>'+
+      '<div class="stats"><div><span>Daily budget</span><b class="num b1"></b></div><div><span>At this rate</span><b class="num b2"></b></div><div><span>Work days elapsed</span><b class="num b3"></b></div><div><span>Work days left</span><b class="num b4"></b></div></div>'+
+      '<div class="p-foot">Cycle Nov 1 to Nov 30. Updated just now.</div>';
+  }
+  function Popup(el){
+    el.innerHTML=popupHTML();
+    var q=function(s){return el.querySelector(s);};
+    var g=q('.grid');for(var i=1;i<4;i++){var l=document.createElementNS(NS,'line');l.setAttribute('x1',0);l.setAttribute('x2',300);l.setAttribute('y1',i*23);l.setAttribute('y2',i*23);l.setAttribute('stroke','#e2e5ea');g.appendChild(l);}
+    var X=function(t){return (t-1)/30*300;}, Y=function(p){return 88-p/100*84;};
+    return function(o){ // o: k, t, used, usedAt(fn)
+      var k=o.k,t=o.t,e=elapsed(k,t),h=e/k.total*100,u=o.used,st=stateOf(u,h,5),d=u-h;
+      q('.u').textContent=Math.round(u);q('.h').textContent=Math.round(h);
+      var p=q('.pill');p.className='pill num '+st;p.textContent=Math.abs(d)<.05?'exactly on pace':fmt(Math.abs(d),1)+' pts '+(d<0?'under':'over')+' pace';
+      q('.dot').style.background=CD[st];q('.meter i').style.width=Math.min(u,100)+'%';q('.meter i').style.background=CD[st];q('.meter b').style.left=Math.min(h,100)+'%';
+      var hp='',up='',s;
+      for(s=1;s<=31.0001;s+=.25){hp+=(s===1?'M':'L')+X(s).toFixed(1)+' '+Y(elapsed(k,s)/k.total*100).toFixed(1);}
+      for(s=1;s<=t+1e-6;s+=.25){up+=(s===1?'M':'L')+X(s).toFixed(1)+' '+Y(o.usedAt(s)).toFixed(1);}
+      up+='L'+X(t).toFixed(1)+' '+Y(u).toFixed(1);
+      q('.hl').setAttribute('d',hp);q('.ul').setAttribute('d',up);q('.ua').setAttribute('d',up+'L'+X(t).toFixed(1)+' 92L0 92Z');
+      q('.now').setAttribute('x1',X(t));q('.now').setAttribute('x2',X(t));q('.nd').setAttribute('cx',X(t));q('.nd').setAttribute('cy',Y(u));
+      var left=k.total-e;
+      q('.b1').innerHTML=left>.01?fmt((100-u)/left,1)+'%<small>/ work day</small>':'n/a';
+      q('.b2').innerHTML=e>.05?Math.round(u/e*k.total)+'%<small>by reset</small>':'n/a';
+      q('.b3').innerHTML=fmt(e,1)+'<small>of '+k.total+'</small>';
+      q('.b4').innerHTML=fmt(left,1)+'<small>days</small>';
+      return {st:st,d:d,h:h,e:e,left:left};
+    };
+  }
+
+  /* ---------- hero: a month in twenty seconds ---------- */
+  var demo=document.getElementById('demo');
+  var K=cal('mf',true); // Mon-Fri, Thanksgiving off
+  var plan=[3,4,3,5,4, 7,9,10,8,8, 2,2,3,2,2, 2,3,2,2,2]; // % per working day
+  var wd=[];for(var d=1;d<=30;d++)if(K.work[d])wd.push(d);
+  function usedAt(t){var u=0;for(var i=0;i<wd.length;i++){u+=plan[i]*Math.max(0,Math.min(1,t-wd[i]));}return u;}
+  var draw=Popup(demo.querySelector('.popup')), trayR=demo.querySelector('.ring-tray'), trayP=demo.querySelector('.pct'), clock=demo.querySelector('.clock');
+  var toast=demo.querySelector('.toast'), toastT=demo.querySelector('.toast-t'), tR=toast.querySelector('svg'), cap=demo.querySelector('.play-t'), btn=demo.querySelector('.play button');
+  var DUR=22000, HOLD=2600, start=null, paused=false, pausedAt=0, visible=true, lastCap='';
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function caption(t,r){
+    var day=Math.floor(t), name=DOW[dow(Math.min(day,30))]+' '+Math.min(day,30)+' Nov';
+    if(t>=30.95) return '<b>30 Nov, cycle ends.</b> '+Math.round(usedAt(t))+'% used and nothing ran out.';
+    if(day===26) return '<b>'+name+'.</b> Thanksgiving: no share of the budget, so the healthy line stays flat.';
+    if(!K.work[day]) return '<b>'+name+'.</b> The weekend. The healthy line stays flat.';
+    if(r.st==='over') return '<b>'+name+'.</b> A heavy week of agent runs. Over pace, so one notification today.';
+    if(r.st==='near') return '<b>'+name+'.</b> A little ahead of the line, within tolerance. The ring turns amber.';
+    if(r.d<-1&&day>12) return '<b>'+name+'.</b> Easing off brings you back under the line.';
+    return '<b>'+name+'.</b> Usage tracks the line, so the ring stays green.';
+  }
+  function frame(t){
+    var u=usedAt(t), r=draw({k:K,t:t,used:u,usedAt:usedAt});
+    ring(trayR,u,r.h);trayP.textContent=Math.round(u)+'%';
+    var day=Math.min(Math.floor(t),30), hr=Math.min(17,9+Math.floor((t-Math.floor(t))*9));
+    clock.textContent=DOW[dow(day)]+' '+day+' Nov '+(hr<10?'0':'')+hr+':00';
+    var c=caption(t,r); if(c!==lastCap){cap.innerHTML=c;lastCap=c;}
+    if(r.st==='over'){ring(tR,u,r.h);toastT.textContent=fmt(r.d,1)+' pts over pace. Budget: '+fmt((100-u)/r.left,1)+'% per work day for the rest of the cycle.';toast.classList.add('on');}
+    else toast.classList.remove('on');
+  }
+  function tick(ts){
+    if(start===null)start=ts;
+    var el=ts-start, t;
+    if(el>DUR+HOLD){start=ts;el=0;}
+    t=1+Math.min(el/DUR,1)*30;
+    frame(Math.min(t,31));
+    if(!paused&&visible)requestAnimationFrame(tick);
+  }
+  var PAUSE='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>';
+  var PLAY='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5z"/></svg>';
+  function setPaused(p){
+    paused=p;btn.innerHTML=p?PLAY:PAUSE;btn.setAttribute('aria-label',p?'Play the demo':'Pause the demo');
+    if(p){pausedAt=performance.now()-start;}else{start=performance.now()-pausedAt;requestAnimationFrame(tick);}
+  }
+  btn.addEventListener('click',function(){if(start===null){start=performance.now();}setPaused(!paused);});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!visible&&!paused){visible=true;start=performance.now()-pausedAt;requestAnimationFrame(tick);}else if(!v&&visible){visible=false;pausedAt=performance.now()-(start||performance.now());}}).observe(demo);}
+  if(reduce){paused=true;btn.innerHTML=PLAY;btn.setAttribute('aria-label','Play the demo');frame(10.6);start=performance.now();pausedAt=(10.6-1)/30*DUR;}
+  else requestAnimationFrame(tick);
+
+  /* ---------- simulator ---------- */
+  var sd=document.getElementById('s-day'), su=document.getElementById('s-used'), sh=document.getElementById('s-hol');
+  var od=document.getElementById('o-day'), ou=document.getElementById('o-used'), math=document.getElementById('math');
+  var week='mf', simDraw=Popup(document.getElementById('sim-pop'));
+  document.querySelectorAll('[data-week]').forEach(function(b){b.addEventListener('click',function(){week=b.dataset.week;document.querySelectorAll('[data-week]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});sim();});});
+  function sim(){
+    var k=cal(week,sh.checked), day=+sd.value, t=day+(k.work[day]?.5:0), used=+su.value, eT=elapsed(k,t);
+    var at=function(s){return eT>0?used*elapsed(k,s)/eT:0;};
+    var r=simDraw({k:k,t:t,used:used,usedAt:at});
+    od.textContent=DOW[dow(day)]+' '+day+' Nov';ou.textContent=used+'%';
+    var words={under:'on pace, so the ring is green',near:'within tolerance, so the ring is amber',over:'over pace, so the ring is red and you get a notification'};
+    math.innerHTML='<b>'+fmt(r.e,1)+'</b> of <b>'+k.total+'</b> working days have passed, so the healthy line is at <b>'+fmt(r.h,1)+'%</b>. You’ve used <b>'+used+'%</b>: '+words[r.st]+'.';
+  }
+  [sd,su,sh].forEach(function(i){i.addEventListener('input',sim);});
+  sim();
+})();
+</script>
+</body>
+</html>

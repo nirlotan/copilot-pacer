@@ -72,7 +72,10 @@ mod mac {
         if out.status.success() {
             Ok(())
         } else {
-            Err(format!("{cmd} failed: {}", String::from_utf8_lossy(&out.stderr).trim()))
+            // hdiutil explains itself on stderr, after any deprecation warnings.
+            let err = String::from_utf8_lossy(&out.stderr);
+            let msg = err.lines().filter(|l| !l.contains("deprecated")).collect::<Vec<_>>().join(" ");
+            Err(format!("{cmd} failed: {}", msg.trim()))
         }
     }
 
@@ -115,7 +118,12 @@ mod mac {
     }
 
     pub fn stage(dmg: &Path) -> Result<(), String> {
-        let bundle = current_bundle()?;
+        stage_bundle(&current_bundle()?, dmg)
+    }
+
+    /// Copy the app out of `dmg` next to `bundle`, as its staged update.
+    pub fn stage_bundle(bundle: &Path, dmg: &Path) -> Result<(), String> {
+        let bundle = bundle.to_path_buf();
         if bundle.to_string_lossy().contains("/AppTranslocation/") {
             return Err("Copilot Pacer is running from a temporary location; move it to Applications.".into());
         }
@@ -124,21 +132,28 @@ mod mac {
         std::fs::write(&probe, b"").map_err(|_| format!("Can't write to {}.", parent.display()))?;
         let _ = std::fs::remove_file(&probe);
 
-        let mount = std::env::temp_dir().join(format!("copilot-pacer-update-{}", std::process::id()));
+        // A fresh mount point per call: two mounts on one folder stack up and
+        // then can't be detached.
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mount = std::env::temp_dir().join(format!("copilot-pacer-update-{}-{seq}", std::process::id()));
         std::fs::create_dir_all(&mount).map_err(|e| e.to_string())?;
-        run(
+        let attached = run(
             "hdiutil",
             &[
                 "attach".as_ref(),
                 "-nobrowse".as_ref(),
                 "-readonly".as_ref(),
                 "-noautoopen".as_ref(),
-                "-quiet".as_ref(),
                 "-mountpoint".as_ref(),
                 mount.as_os_str(),
                 dmg.as_os_str(),
             ],
-        )?;
+        );
+        if let Err(e) = attached {
+            let _ = std::fs::remove_dir(&mount);
+            return Err(e);
+        }
         let staged = sibling(&bundle, "update");
         let result = (|| {
             let app = std::fs::read_dir(&mount)
@@ -163,7 +178,12 @@ mod mac {
 
     /// Put the staged bundle where the running one is. Returns its path.
     pub fn swap() -> Result<PathBuf, String> {
-        let bundle = current_bundle()?;
+        swap_bundle(&current_bundle()?)
+    }
+
+    /// Replace `bundle` with its staged update.
+    pub fn swap_bundle(bundle: &Path) -> Result<PathBuf, String> {
+        let bundle = bundle.to_path_buf();
         let staged = sibling(&bundle, "update");
         if !staged.is_dir() {
             return Err("The update isn't ready anymore. Check for updates again.".into());
@@ -221,5 +241,65 @@ mod windows {
             .spawn()
             .map(|_| ())
             .map_err(|e| format!("Couldn't start the installer: {e}"))
+    }
+}
+
+/// Runs the macOS steps on a real build. Needs a release DMG and its app:
+///   COPILOT_PACER_TEST_DMG=… COPILOT_PACER_TEST_APP=… cargo test -- --ignored
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::mac;
+    use std::process::Command;
+
+    #[test]
+    #[ignore]
+    fn stages_and_swaps_a_real_dmg() {
+        let dmg = std::env::var("COPILOT_PACER_TEST_DMG").expect("COPILOT_PACER_TEST_DMG");
+        let app = std::env::var("COPILOT_PACER_TEST_APP").expect("COPILOT_PACER_TEST_APP");
+        let dir = std::env::temp_dir().join(format!("copilot-pacer-swap-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // The "installed" app, marked so we can tell it was replaced.
+        let installed = dir.join("Copilot Pacer.app");
+        assert!(Command::new("ditto").arg(&app).arg(&installed).status().unwrap().success());
+        std::fs::write(installed.join("Contents/old-version-marker"), b"").unwrap();
+
+        mac::stage_bundle(&installed, dmg.as_ref()).expect("stage");
+        let staged = dir.join(".Copilot Pacer.app.update");
+        assert!(staged.join("Contents/Info.plist").is_file());
+        assert!(!staged.join("Contents/old-version-marker").exists());
+
+        let swapped = mac::swap_bundle(&installed).expect("swap");
+        assert_eq!(swapped, installed);
+        assert!(installed.join("Contents/MacOS").is_dir());
+        assert!(!installed.join("Contents/old-version-marker").exists(), "app was not replaced");
+        assert!(!staged.exists());
+        assert!(!dir.join(".Copilot Pacer.app.old").exists());
+        // Exactly the app from the DMG (whose app is `app`), byte for byte.
+        assert!(Command::new("diff").arg("-rq").arg(&app).arg(&installed).status().unwrap().success());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    #[ignore]
+    fn refuses_a_different_app() {
+        let dmg = std::env::var("COPILOT_PACER_TEST_DMG").expect("COPILOT_PACER_TEST_DMG");
+        let app = std::env::var("COPILOT_PACER_TEST_APP").expect("COPILOT_PACER_TEST_APP");
+        let dir = std::env::temp_dir().join(format!("copilot-pacer-id-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // Another app installed (same files, different bundle id): the DMG's app isn't it.
+        let installed = dir.join("Other.app");
+        assert!(Command::new("ditto").arg(&app).arg(&installed).status().unwrap().success());
+        assert!(Command::new("/usr/libexec/PlistBuddy")
+            .args(["-c", "Set :CFBundleIdentifier com.example.other"])
+            .arg(installed.join("Contents/Info.plist"))
+            .status()
+            .unwrap()
+            .success());
+        let err = mac::stage_bundle(&installed, dmg.as_ref()).unwrap_err();
+        assert!(err.contains("isn't Copilot Pacer"), "{err}");
+        assert!(!dir.join(".Other.app.update").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

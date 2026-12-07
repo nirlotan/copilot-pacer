@@ -92,7 +92,7 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
       starts. Today counts in proportion to how much of your working hours has
       passed.
       <br><br>
-      <img src="docs/settings-work-week.png" width="360" alt="Settings: work week toggles, working hours, holiday calendars and personal days off">
+      <img src="docs/settings-work-week.png" width="360" alt="Settings: work week with a half-day Thursday, working hours, holiday calendars and personal days off">
     </td>
     <td width="50%" valign="top">
       <h3>🔐 One-click GitHub sign-in</h3>
@@ -110,7 +110,7 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
       downloads and installs the update in the background. Click
       <b>Restart now</b> (or just quit and reopen) to run the new version.
       <br><br>
-      <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready to install, with Install, Show file and What's new">
+      <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready, with Restart now and What's new">
     </td>
     <td width="50%" valign="top">
       <h3>🌗 Feels native</h3>
