@@ -307,17 +307,14 @@ npm run tauri build     # installers for the current OS
 Prerequisites: Node 20+, Rust stable, and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
-**Releasing:** bump `version` in `package.json`, `src-tauri/tauri.conf.json`
-and `src-tauri/Cargo.toml`, then:
-
-```sh
-git commit -am "v0.2.0" && git tag v0.2.0 && git push && git push --tags
-```
-
-GitHub Actions builds the macOS (universal) and Windows installers and
-publishes a release with fixed file names, so the download links above always
-point at the newest version. Every push to `main` also builds installers,
-which you can download from the run's **Artifacts**.
+**Releasing:** in a pull request, bump `version` in `package.json`,
+`src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` (the build fails if
+they differ). Merging it into `main` makes GitHub Actions build the macOS
+(universal) and Windows installers, tag the commit `v<version>` and publish a
+release with fixed file names, so the download links above always point at the
+newest version and installed apps update themselves. No tag to push. Pushes to
+`main` that keep the version, and pull requests, only build installers, which
+you can download from the run's **Artifacts**.
 
 **Signing the macOS build:** when these repository secrets are set
 (**Settings → Secrets and variables → Actions**), CI signs and notarizes the
