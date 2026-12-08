@@ -46,6 +46,12 @@ pub struct Settings {
     pub launch_prompt_done: bool,
     /// Check GitHub for new versions daily and download them.
     pub check_updates: bool,
+    /// Put a downloaded update in place and restart on our own, while the
+    /// popup is closed. Off unless the user turns it on.
+    pub auto_install_updates: bool,
+    /// A version the user put off with "Later": no banner or notification
+    /// for it until a newer one comes out (Settings still offers it).
+    pub skipped_update: String,
 }
 
 impl Default for Settings {
@@ -70,6 +76,8 @@ impl Default for Settings {
             show_in_dock: false,
             launch_prompt_done: false,
             check_updates: true,
+            auto_install_updates: false,
+            skipped_update: String::new(),
         }
     }
 }
@@ -244,5 +252,8 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"resetDay": 15}"#).unwrap();
         assert_eq!(s.reset_day, 15);
         assert_eq!(s.work_start, "09:00");
+        // Updates never install themselves unless the user opts in.
+        assert!(!s.auto_install_updates);
+        assert_eq!(s.skipped_update, "");
     }
 }

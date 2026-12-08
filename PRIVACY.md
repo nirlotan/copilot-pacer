@@ -13,9 +13,14 @@ Copilot Pacer talks only to **GitHub**, the service you sign in to:
   (github.com/login), or reuses the GitHub CLI's sign-in if you have one (`gh auth token`).
 - **Your Copilot usage:** while you're signed in, it reads your own Copilot credit usage
   from GitHub's API (api.github.com) every few minutes, as often as you set in Settings.
-- **Update checks:** once a day it asks GitHub Releases whether a newer Copilot Pacer exists,
-  and downloads the installer only if you choose to update. Turn this off in Settings
-  (**Check for updates**).
+- **Update checks:** once a day it asks GitHub Releases whether a newer Copilot Pacer exists.
+  If one does, it downloads it in the background. It installs the update when you restart,
+  or by itself if you turn on **Install updates automatically**. Turn the checks off in
+  Settings (**Check for updates automatically**).
+
+The sign-in asks GitHub only for the read-only `read:user` permission. It can't open your
+repositories or your code, and it can't change anything in your account. Copilot Pacer
+never reads your code, files, prompts or chats.
 
 These requests carry your GitHub sign-in, so GitHub knows they come from your account. See
 [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
