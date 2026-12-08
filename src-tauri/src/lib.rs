@@ -495,6 +495,7 @@ async fn poll_loop(app: AppHandle, shared: Arc<Shared>) {
         if update_due {
             tauri::async_runtime::spawn(run_update_check(app.clone(), shared.clone(), false));
         }
+        maybe_auto_install(&app, &shared);
         if due {
             do_fetch(&app, &shared).await;
         } else {
@@ -703,6 +704,42 @@ async fn run_update_check(app: AppHandle, shared: Arc<Shared>, manual: bool) {
     publish(&app, &shared);
 }
 
+/// The user opted in to "Install updates automatically": put a ready update in
+/// place and restart. Only while the popup is closed (never under the user's
+/// cursor), and never for a version they put off with "Later".
+fn maybe_auto_install(app: &AppHandle, shared: &Shared) {
+    let file = {
+        let inner = shared.lock();
+        let u = &inner.update;
+        if !inner.settings.auto_install_updates
+            || u.state != "ready"
+            || !u.auto
+            || inner.pinned
+            || u.latest.as_deref() == Some(inner.settings.skipped_update.as_str())
+        {
+            return;
+        }
+        let Some(f) = u.file.clone() else { return };
+        f
+    };
+    if app.get_webview_window(WINDOW).is_some_and(|w| w.is_visible().unwrap_or(false)) {
+        return;
+    }
+    let path = std::path::Path::new(&file);
+    if !path.exists() {
+        return;
+    }
+    match self_update::apply(path, true) {
+        Ok(()) => app.exit(0),
+        Err(e) => {
+            // Leave it to the user: the banner offers the installer instead.
+            eprintln!("update: automatic install failed: {e}");
+            shared.lock().update.auto = false;
+            publish(app, shared);
+        }
+    }
+}
+
 async fn check_and_download(app: &AppHandle, shared: &Shared) -> Result<(), String> {
     let http = http_client(shared, false).await?;
     // Use the account the app is already signed in with (higher rate limit).
@@ -790,7 +827,9 @@ async fn check_and_download(app: &AppHandle, shared: &Shared) -> Result<(), Stri
         inner.update.file = Some(dest.to_string_lossy().into_owned());
         let first = inner.notified_update.as_deref() != Some(release.version.as_str());
         inner.notified_update = Some(release.version.clone());
-        first
+        // Installing by itself: nothing for the user to do, so no nagging.
+        let silent = auto && inner.settings.auto_install_updates;
+        first && !silent && inner.settings.skipped_update != release.version
     };
     if notify {
         let (title, body) = if auto {
@@ -882,6 +921,28 @@ fn reveal_update(app: AppHandle, shared: SharedState<'_>) -> Result<(), String> 
 #[tauri::command]
 fn dismiss_update_result(shared: SharedState<'_>) {
     shared.lock().update.manual = false;
+}
+
+/// "Later" on the update banner: hide it, and the notification, until a newer
+/// version comes out. The download stays, so Settings can still install it.
+#[tauri::command]
+fn skip_update(app: AppHandle, shared: SharedState<'_>) -> Result<StatusPayload, String> {
+    let snapshot = {
+        let mut inner = shared.lock();
+        inner.update.manual = false;
+        match inner.update.latest.clone() {
+            Some(v) if inner.settings.skipped_update != v => {
+                inner.settings.skipped_update = v;
+                Some(inner.settings.clone())
+            }
+            _ => None,
+        }
+    };
+    if let Some(s) = snapshot {
+        shared.store.save_settings(&s)?;
+    }
+    publish(&app, &shared);
+    Ok(build_status(&shared))
 }
 
 #[tauri::command]
@@ -1266,6 +1327,7 @@ pub fn run() {
             install_update,
             reveal_update,
             dismiss_update_result,
+            skip_update,
             refresh,
             save_settings,
             set_excluded_days,

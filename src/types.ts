@@ -26,6 +26,10 @@ export interface Settings {
   showInDock: boolean;
   launchPromptDone: boolean;
   checkUpdates: boolean;
+  /** Install a downloaded update and restart by itself (popup closed). Opt-in. */
+  autoInstallUpdates: boolean;
+  /** Version the user put off with "Later": no banner or notification for it. */
+  skippedUpdate: string;
 }
 
 export interface Usage {

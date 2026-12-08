@@ -169,6 +169,10 @@ function updateBanner(s: Status): string {
   const u = s.update;
   const v = u.latest ? `v${h(u.latest)}` : 'a new version';
   const notes = u.releaseUrl ? `<button class="link" data-act="release-notes">What's new</button>` : '';
+  const later = `<button class="link later" data-act="skip-update" title="Hide this until the next version. Settings can still install it.">Later</button>`;
+  // Put off with "Later": stay quiet until a newer version (or a manual check).
+  const skipped = !u.manual && u.latest != null && u.latest === s.settings.skippedUpdate;
+  if (skipped && (u.state === 'downloading' || u.state === 'ready' || u.state === 'noInstaller')) return '';
   switch (u.state) {
     case 'downloading':
       return `<div class="prompt"><span>Downloading Copilot Pacer ${v}…${
@@ -177,13 +181,13 @@ function updateBanner(s: Status): string {
     case 'ready':
       if (u.auto)
         return `<div class="prompt"><span><b>Copilot Pacer ${v}</b> is ready. Restart to finish updating.</span>
-          <span class="prompt-actions"><button class="primary" data-act="install-update">Restart now</button>${notes}</span></div>`;
+          <span class="prompt-actions"><button class="primary" data-act="install-update">Restart now</button>${notes}${later}</span></div>`;
       return `<div class="prompt"><span><b>Copilot Pacer ${v}</b> is ready to install.</span>
         <span class="prompt-actions"><button class="primary" data-act="install-update">Install</button>
-        <button class="link" data-act="reveal-update">Show file</button>${notes}</span></div>`;
+        <button class="link" data-act="reveal-update">Show file</button>${notes}${later}</span></div>`;
     case 'noInstaller':
       return `<div class="prompt"><span>Copilot Pacer ${v} is available.</span>
-        <span class="prompt-actions"><button class="primary" data-act="release-notes">Download page</button></span></div>`;
+        <span class="prompt-actions"><button class="primary" data-act="release-notes">Download page</button>${later}</span></div>`;
   }
   if (!u.manual) return '';
   if (u.state === 'checking') return `<div class="prompt"><span>Checking for updates…</span></div>`;
@@ -279,6 +283,8 @@ function renderSettings() {
         ${IS_MAC ? `<label class="toggle"><input type="checkbox" name="showPercentInMenuBar" ${d.showPercentInMenuBar ? 'checked' : ''}> Show % next to the menu-bar icon</label>` : ''}
         <p class="hint">${IS_MAC ? 'Copilot Pacer always stays in the menu bar.' : 'Copilot Pacer always stays in the system tray.'}</p>
         <label class="toggle"><input type="checkbox" name="checkUpdates" ${d.checkUpdates ? 'checked' : ''}> Check for updates automatically</label>
+        <label class="toggle"><input type="checkbox" name="autoInstallUpdates" ${d.autoInstallUpdates ? 'checked' : ''}> Install updates automatically</label>
+        <p class="hint">Copilot Pacer restarts by itself to update, only while its window is closed. Off: you choose when, from the banner.</p>
         <div class="field"><span>Version ${h(s?.version ?? '')}</span>
           <button type="button" data-act="check-updates">Check now</button></div>
         <p class="hint" id="update-status">${updateStatusText()}</p>
@@ -405,6 +411,7 @@ function syncDraftFromForm() {
   draft.showInDock = checked('showInDock');
   launchDraft = checked('launchAtLogin');
   draft.checkUpdates = checked('checkUpdates');
+  draft.autoInstallUpdates = checked('autoInstallUpdates');
 }
 
 async function openSettings() {
@@ -519,6 +526,13 @@ root.addEventListener('click', async (ev) => {
     case 'release-notes':
       if (status?.update.releaseUrl) await invoke('open_url', { url: status.update.releaseUrl }).catch(() => {});
       return;
+    case 'skip-update':
+      try {
+        status = await invoke<Status>('skip_update');
+      } catch (e) {
+        if (status) status.error = String(e);
+      }
+      return render();
     case 'dismiss-update':
       await invoke('dismiss_update_result');
       if (status) status.update.manual = false;

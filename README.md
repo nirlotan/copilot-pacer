@@ -37,7 +37,14 @@
   <a href="#download--install">Install</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#how-the-healthy-line-works">How it works</a> ·
+  <a href="#-safe-to-use">Safe to use</a> ·
   <a href="#faq">FAQ</a>
+</p>
+
+<p align="center">
+  🔒 <b>Safe to use:</b> a read-only GitHub sign-in, used only to read your Copilot usage.<br>
+  Your code is never read, and nothing is saved or sent anywhere else.
+  <a href="#-safe-to-use">Details</a>
 </p>
 
 ---
@@ -108,7 +115,10 @@ shows, right in your menu bar, whether you're ahead of that line or behind it.
       <h3>⬆️ Keeps itself up to date</h3>
       Checks GitHub for new releases daily (or on demand from the tray menu),
       downloads and installs the update in the background. Click
-      <b>Restart now</b> (or just quit and reopen) to run the new version.
+      <b>Restart now</b> (or just quit and reopen) to run the new version,
+      or <b>Later</b> to hide the banner until the next release. Turn on
+      <b>Install updates automatically</b> in Settings and it restarts into the
+      new version by itself, while its window is closed.
       <br><br>
       <img src="docs/update-ready.png" width="360" alt="Update banner: Copilot Pacer v0.2.0 is ready, with Restart now and What's new">
     </td>
@@ -216,15 +226,42 @@ using and where that came from. You can also enter one manually
 If your organisation uses SAML single sign-on, GitHub may ask you to
 authorise the sign-in for your organisation.
 
-## Privacy
+## 🔒 Safe to use
 
-- Copilot Pacer talks **only to GitHub**: the same usage endpoint the
-  Copilot editor extensions use, GitHub sign-in, and GitHub Releases for
-  update checks.
-- Your token stays in the **macOS Keychain / Windows Credential Manager**.
-- Settings and a small usage history stay on your computer. No analytics,
-  no telemetry, no servers of ours.
-- Update checks can be turned off in Settings. Details: [privacy policy](PRIVACY.md).
+> [!IMPORTANT]
+> **Copilot Pacer only reads one thing: how much of your Copilot credit you've used.**
+> It never reads your code, and it never saves or sends your data anywhere.
+> There are no servers of ours, no accounts with us, no analytics and no telemetry.
+
+**Why it asks you to sign in to GitHub.** Your Copilot usage is only available
+from GitHub, and only to you. So Copilot Pacer signs in as you, for one purpose:
+to read your usage meter. That's the same meter the Copilot extension in your
+editor shows.
+
+- **Read-only, minimal permission.** The sign-in asks GitHub only for `read:user`.
+  That is GitHub's read-only profile permission. It **cannot** open your private
+  repositories or your code, and it can't change anything in your account:
+  no commits, issues, settings or anything else. You'll see this permission on
+  GitHub's approval page before you agree.
+- **What it reads.** Your Copilot usage percentage, your plan name, your
+  reset date and your GitHub username (to show who's signed in). Nothing else.
+- **What it never touches.** Your code, files, repositories, Copilot prompts,
+  chats or suggestions.
+- **Where it connects.** Only to GitHub: GitHub sign-in, GitHub's Copilot usage
+  endpoint, and GitHub Releases to check for updates. It never connects to us
+  or to any other company.
+- **What stays on your computer, and only there.**
+  - The sign-in token, kept in the **macOS Keychain / Windows Credential Manager**.
+    *Sign out* in Settings deletes it. You can also revoke it on GitHub at any
+    time, under **Settings → Applications**.
+  - Your settings, and a short history of your usage percentage (a number and
+    a time, kept for about four months) to draw the chart.
+- **Open source.** All of the code is here, under the MIT license. Every
+  installer is built by GitHub Actions from this repository, in public, and the
+  macOS app is notarized by Apple.
+
+You can turn off update checks in Settings. For the full details, see the
+[privacy policy](PRIVACY.md).
 
 ## Code signing policy
 
